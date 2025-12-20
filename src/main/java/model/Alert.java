@@ -1,8 +1,10 @@
 package model;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
-public class Alert {
+public class Alert implements Serializable{
+    private static final long serialVersionUID = 1L;
     private int alertId;
     private int bloodId;
     private String alertType;
@@ -43,4 +45,7 @@ public class Alert {
     // --- THIS IS THE MISSING METHOD YOU NEED ---
     public String getBloodTypeDetails() { return bloodTypeDetails; }
     public void setBloodTypeDetails(String bloodTypeDetails) { this.bloodTypeDetails = bloodTypeDetails; }
+
+    // ... existing button setup ...
+
 }

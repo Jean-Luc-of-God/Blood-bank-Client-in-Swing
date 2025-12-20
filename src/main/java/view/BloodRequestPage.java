@@ -1,14 +1,15 @@
 package view;
 
 import model.BloodRequest;
+
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.io.File;
-import java.util.List;
-import javax.imageio.ImageIO;
 import java.util.Date;
+import java.util.List;
 
 public class BloodRequestPage extends JFrame {
 
@@ -116,8 +117,8 @@ public class BloodRequestPage extends JFrame {
 
     public String getSelectedBloodType() { return (String) bloodTypeComboBox.getSelectedItem(); }
     public String getQuantity() { return quantityField.getText(); }
-    public java.util.Date getRequestDate() { return (java.util.Date) requestDateSpinner.getValue(); }
-    public void setRequestDate(java.util.Date d) { requestDateSpinner.setValue(d); }
+    public Date getRequestDate() { return (Date) requestDateSpinner.getValue(); }
+    public void setRequestDate(Date d) { requestDateSpinner.setValue(d); }
 
     public JButton getSubmitButton() { return submitButton; }
     public JButton getFulfillButton() { return fulfillButton; }

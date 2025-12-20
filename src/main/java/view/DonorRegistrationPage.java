@@ -1,16 +1,14 @@
 package view;
 
 import model.Donor;
+
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.io.File;
-import java.io.IOException;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 public class DonorRegistrationPage extends JFrame {
 
@@ -25,7 +23,8 @@ public class DonorRegistrationPage extends JFrame {
     private JTextField contactField;
     private JComboBox<String> bloodTypeComboBox;
     private JSpinner dateSpinner;
-    private JButton saveButton, updateButton, deleteButton, donateButton, backButton;
+    // Added btnExport to the list of buttons
+    private JButton saveButton, updateButton, deleteButton, donateButton, backButton, btnExport;
     private JTable donorTable;
     private DefaultTableModel tableModel;
 
@@ -39,7 +38,7 @@ public class DonorRegistrationPage extends JFrame {
         // HEADER
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(PRIMARY_RED);
-        headerPanel.setPreferredSize(new Dimension(1200, 80)); // Slightly taller for better spacing
+        headerPanel.setPreferredSize(new Dimension(1200, 80));
         headerPanel.setBorder(new EmptyBorder(0, 30, 0, 30));
 
         // --- INDUSTRY STANDARD BACK BUTTON ---
@@ -49,7 +48,6 @@ public class DonorRegistrationPage extends JFrame {
         backButton.setBackground(Color.WHITE);
         backButton.setFocusPainted(false);
         backButton.setIcon(new BackIcon(14, PRIMARY_RED));
-        // Match the Logout button style exactly
         backButton.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
                 BorderFactory.createEmptyBorder(8, 15, 8, 15)
@@ -60,7 +58,7 @@ public class DonorRegistrationPage extends JFrame {
         JPanel btnWrapper = new JPanel(new GridBagLayout());
         btnWrapper.setOpaque(false);
         btnWrapper.add(backButton);
-        headerPanel.add(btnWrapper, BorderLayout.WEST); // Place on LEFT
+        headerPanel.add(btnWrapper, BorderLayout.WEST);
 
         // Title (Centered)
         JLabel titleLabel = new JLabel("Donor Registration", SwingConstants.CENTER);
@@ -106,17 +104,27 @@ public class DonorRegistrationPage extends JFrame {
 
         sidebarPanel.add(Box.createVerticalGlue());
 
+        // --- BUTTONS ---
         saveButton = createBigButton("REGISTER DONOR", PRIMARY_RED);
         sidebarPanel.add(saveButton);
         sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         updateButton = createBigButton("UPDATE SELECTED", new Color(255, 140, 0));
         sidebarPanel.add(updateButton);
         sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         donateButton = createBigButton("RECORD DONATION (+1)", new Color(46, 139, 87));
         sidebarPanel.add(donateButton);
         sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
         deleteButton = createBigButton("DELETE SELECTED", DARK_GREY);
         sidebarPanel.add(deleteButton);
+        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10))); // Spacing
+
+        // --- NEW EXPORT BUTTON ---
+        btnExport = createBigButton("EXPORT LIST TO CSV", new Color(0, 102, 204)); // Nice Blue
+        sidebarPanel.add(btnExport);
+
         add(sidebarPanel, BorderLayout.WEST);
 
         // MAIN
@@ -158,10 +166,13 @@ public class DonorRegistrationPage extends JFrame {
     public String getDonorName() { return nameField.getText(); }
     public String getDonorContact() { return contactField.getText(); }
     public String getSelectedBloodType() { return (String) bloodTypeComboBox.getSelectedItem(); }
+
     public JButton getSaveButton() { return saveButton; }
     public JButton getUpdateButton() { return updateButton; }
     public JButton getDeleteButton() { return deleteButton; }
     public JButton getDonateButton() { return donateButton; }
+    public JButton getExportButton() { return btnExport; } // NEW GETTER
+
     public JButton getBackButton() { return backButton; }
     public JTable getDonorTable() { return donorTable; }
     public void showMessage(String m) { JOptionPane.showMessageDialog(this, m); }
@@ -182,16 +193,14 @@ public class DonorRegistrationPage extends JFrame {
     private static class DropIcon implements Icon { public int getIconWidth(){return 20;} public int getIconHeight(){return 20;} public void paintIcon(Component c,Graphics g,int x,int y){ g.setColor(new Color(190,20,20)); g.fillOval(x+5,y+9,10,10); int[] px={x+5,x+15,x+10}; int[] py={y+14,y+14,y+4}; g.fillPolygon(px,py,3); } }
     private static class CalendarIcon implements Icon { public int getIconWidth(){return 20;} public int getIconHeight(){return 20;} public void paintIcon(Component c,Graphics g,int x,int y){ g.setColor(new Color(190,20,20)); g.drawRect(x+3,y+5,14,12); g.fillRect(x+3,y+5,14,3); } }
 
-    // NEW IMPROVED BACK ICON
     private static class BackIcon implements Icon {
         int s; Color c; public BackIcon(int s, Color c){this.s=s; this.c=c;} public int getIconWidth(){return s;} public int getIconHeight(){return s;}
         public void paintIcon(Component cp,Graphics g,int x,int y){
             Graphics2D g2=(Graphics2D)g.create(); g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
             g2.translate(x,y); g2.setColor(c); g2.setStroke(new BasicStroke(2));
-            // Draw a proper arrow
-            g2.drawLine(s, s/2, 0, s/2); // Horizontal line
-            g2.drawLine(0, s/2, s/2, 0); // Upper wing
-            g2.drawLine(0, s/2, s/2, s); // Lower wing
+            g2.drawLine(s, s/2, 0, s/2);
+            g2.drawLine(0, s/2, s/2, 0);
+            g2.drawLine(0, s/2, s/2, s);
             g2.dispose();
         }
     }

@@ -1,13 +1,15 @@
 package model;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
 /**
  * Model class for a BloodUnit.
  * This class corresponds to the 'BloodUnits' table in the database.
  * Its only job is to hold data for a single blood unit.
  */
-public class BloodUnit {
+public class BloodUnit implements Serializable{
+    private static final long serialVersionUID = 1L;
 
     // --- Fields ---
     // These are private to protect the data (Encapsulation).

@@ -1,6 +1,7 @@
 package model;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
 /**
  * Model class for a Donor.
@@ -8,7 +9,8 @@ import java.time.LocalDate;
  * It's a simple POJO (Plain Old Java Object) to hold data
  * corresponding to the 'Donors' table in our database.
  */
-public class Donor {
+public class Donor implements Serializable{
+    private static final long serialVersionUID = 1L;
 
     // --- Fields ---
     // These directly match the columns in the 'Donors' table

@@ -1,14 +1,14 @@
 package view;
 
 import model.Alert;
+
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.io.File;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 public class AlertsPage extends JFrame {
 

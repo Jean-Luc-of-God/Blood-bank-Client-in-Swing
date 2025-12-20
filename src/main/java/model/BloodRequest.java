@@ -1,12 +1,14 @@
 package model;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
 /**
  * Model class for a BloodRequest.
  * This class corresponds to the 'BloodRequests' table in the database.
  */
-public class BloodRequest {
+public class BloodRequest implements Serializable{
+    private static final long serialVersionUID = 1L;
 
     // --- Fields ---
     private int requestId;
