@@ -1,5 +1,6 @@
 package controller;
 
+import model.Alert;
 import model.User;
 import service.BloodBankService;
 import view.AlertsPage;
@@ -9,6 +10,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.List;
 
 public class AlertController implements ActionListener {
     private final AlertsPage view;
@@ -27,7 +29,6 @@ public class AlertController implements ActionListener {
         }
 
         view.getRefreshButton().addActionListener(this);
-        // view.getDeleteButton().addActionListener(this); // If you implemented delete alert
 
         view.getBackButton().addActionListener(e -> {
             view.dispose();
@@ -46,8 +47,11 @@ public class AlertController implements ActionListener {
         try {
             // RMI Call: Check for alerts
             serverService.checkForNewAlerts();
-            // RMI Call: Get all alerts (Note: You might need to add getAllAlerts() to the Service interface if not there)
-            // view.refreshTable(serverService.getAllAlerts());
+
+            // RMI Call: Get all alerts
+            // Ensure this method exists in your Interface!
+            // List<Alert> alerts = serverService.getAllAlerts();
+            // view.refreshTable(alerts);
         }
         catch (Exception e) { view.showMessage(e.getMessage()); }
     }

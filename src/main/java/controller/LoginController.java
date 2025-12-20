@@ -17,38 +17,26 @@ public class LoginController implements ActionListener {
 
     public LoginController(LoginPage view) {
         this.view = view;
-
-        // --- CONNECT TO SERVER ---
         try {
             Registry registry = LocateRegistry.getRegistry("localhost", 3000);
             serverService = (BloodBankService) registry.lookup("BloodBankService");
         } catch (Exception e) {
             view.showMessage("Cannot connect to Server: " + e.getMessage());
-            e.printStackTrace();
         }
-
         this.view.getActionButton().addActionListener(this);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (serverService == null) {
-            view.showMessage("Server not connected!");
-            return;
-        }
-
+        if (serverService == null) { view.showMessage("Server offline!"); return; }
         String user = view.getUsername();
         String pass = view.getPassword();
         String role = view.getSelectedRole();
 
-        if (user.isEmpty() || pass.isEmpty()) {
-            view.showMessage("Please fill all fields.");
-            return;
-        }
+        if (user.isEmpty() || pass.isEmpty()) { view.showMessage("Fill all fields."); return; }
 
         try {
             if (view.isLoginMode()) {
-                // RMI Call: Login
                 User validUser = serverService.login(user, pass, role);
                 if (validUser != null) {
                     view.dispose();
@@ -57,10 +45,11 @@ public class LoginController implements ActionListener {
                     view.showMessage("Invalid Credentials!");
                 }
             } else {
-                // RMI Call: Register
-                User newUser = new User(user, pass, role);
+                // FIXED: Passing '0' as ID for new user registration
+                User newUser = new User(0, user, pass, role);
+
                 if (serverService.registerUser(newUser)) {
-                    view.showMessage("Account Created! Please Login.");
+                    view.showMessage("Account Created! Login now.");
                     view.clearFields();
                 } else {
                     view.showMessage("Registration Failed.");

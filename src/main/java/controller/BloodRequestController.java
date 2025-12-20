@@ -44,6 +44,7 @@ public class BloodRequestController implements ActionListener {
     }
 
     private void loadData() {
+        if (serverService == null) return;
         try { view.refreshTable(serverService.getAllRequests()); }
         catch (Exception e) { view.showMessage("Error: " + e.getMessage()); }
     }
@@ -56,6 +57,7 @@ public class BloodRequestController implements ActionListener {
     }
 
     private void submit() {
+        if (serverService == null) return;
         try {
             String type = view.getSelectedBloodType();
             int qty = Integer.parseInt(view.getQuantity());
@@ -78,15 +80,21 @@ public class BloodRequestController implements ActionListener {
     }
 
     private void fulfill() {
+        if (serverService == null) return;
         int r = view.getRequestTable().getSelectedRow();
         if(r == -1) { view.showMessage("Select a request."); return; }
 
         int id = (int) view.getRequestTable().getValueAt(r, 0);
         String type = (String) view.getRequestTable().getValueAt(r, 1);
         int qty = (int) view.getRequestTable().getValueAt(r, 2);
-        String status = (String) view.getRequestTable().getValueAt(r, 4);
 
-        if("Fulfilled".equals(status)) { view.showMessage("Already done."); return; }
+        // Handle potential String or Boolean for status
+        Object statusObj = view.getRequestTable().getValueAt(r, 4);
+        String status = statusObj.toString();
+
+        if("Fulfilled".equalsIgnoreCase(status) || "true".equalsIgnoreCase(status)) {
+            view.showMessage("Already done."); return;
+        }
 
         if(JOptionPane.showConfirmDialog(view, "Fulfill Request?", "Confirm", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             try {
@@ -108,6 +116,7 @@ public class BloodRequestController implements ActionListener {
     }
 
     private void delete() {
+        if (serverService == null) return;
         int r = view.getRequestTable().getSelectedRow();
         if(r != -1) {
             try {
