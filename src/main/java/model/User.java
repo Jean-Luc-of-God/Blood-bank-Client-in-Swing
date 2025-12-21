@@ -17,6 +17,9 @@ public class User implements Serializable{
         this.role = role;
     }
 
+    public User(String user, String pass, String role) {
+    }
+
     public int getUserId() { return userId; }
     public void setUserId(int userId) { this.userId = userId; }
 
