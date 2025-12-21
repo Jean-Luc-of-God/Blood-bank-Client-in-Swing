@@ -1,12 +1,17 @@
 package model;
+
 import java.io.Serializable;
 
-public class User implements Serializable{
+public class User implements Serializable {
     private static final long serialVersionUID = 1L;
+
     private int userId;
     private String username;
     private String password;
     private String role;
+
+    // ADDED EMAIL FIELD
+    private String email;
 
     public User() {}
 
@@ -17,9 +22,14 @@ public class User implements Serializable{
         this.role = role;
     }
 
-    public User(String user, String pass, String role) {
+    // Fixed: This constructor was empty in your file!
+    public User(String username, String password, String role) {
+        this.username = username;
+        this.password = password;
+        this.role = role;
     }
 
+    // ================== GETTERS & SETTERS ==================
     public int getUserId() { return userId; }
     public void setUserId(int userId) { this.userId = userId; }
 
@@ -31,4 +41,8 @@ public class User implements Serializable{
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    // THE MISSING METHODS
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 }

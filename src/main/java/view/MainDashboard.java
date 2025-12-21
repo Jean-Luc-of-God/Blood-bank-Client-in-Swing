@@ -50,16 +50,33 @@ public class MainDashboard extends JFrame {
 
         headerPanel.add(textPanel, BorderLayout.WEST);
 
+        // --- LOGOUT BUTTON (FIXED) ---
         JButton logoutBtn = new JButton(new LogoutIcon(24, Color.WHITE));
-        logoutBtn.setToolTipText("Logout"); // Accessibility text on hover
-        logoutBtn.setBackground(new Color(255, 255, 255, 50)); // Keep your semi-transparent style
+        logoutBtn.setToolTipText("Logout");
+        logoutBtn.setBackground(new Color(255, 255, 255, 50));
         logoutBtn.setBorderPainted(false);
         logoutBtn.setFocusPainted(false);
-        logoutBtn.setContentAreaFilled(false); // OPTIONAL: Removes the box background to show just the icon
+        logoutBtn.setContentAreaFilled(false);
+
         logoutBtn.addActionListener(e -> {
-            this.dispose();
-            new client.ClientApp().main(null);
+            // 1. CONFIRMATION (Good User Experience)
+            int choice = JOptionPane.showConfirmDialog(this,
+                    "Are you sure you want to logout?",
+                    "Logout",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (choice == JOptionPane.YES_OPTION) {
+                // 2. CLEAR SESSION (Requirement #9 - CRITICAL)
+                util.UserSession.clean();
+
+                // 3. Close Dashboard
+                this.dispose();
+
+                // 4. Return to Login Page
+                new LoginPage().setVisible(true);
+            }
         });
+        headerPanel.add(logoutBtn, BorderLayout.EAST);
         headerPanel.add(logoutBtn, BorderLayout.EAST);
         add(headerPanel, BorderLayout.NORTH);
 
