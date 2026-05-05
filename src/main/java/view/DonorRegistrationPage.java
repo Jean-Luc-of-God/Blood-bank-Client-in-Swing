@@ -23,8 +23,7 @@ public class DonorRegistrationPage extends JFrame {
     private JTextField contactField;
     private JComboBox<String> bloodTypeComboBox;
     private JSpinner dateSpinner;
-    // Added btnExport to the list of buttons
-    private JButton saveButton, updateButton, deleteButton, donateButton, backButton, btnExport;
+    private JButton saveButton, updateButton, deleteButton, donateButton, backButton, btnExport, btnPrint;
     private JTable donorTable;
     private DefaultTableModel tableModel;
 
@@ -33,6 +32,10 @@ public class DonorRegistrationPage extends JFrame {
         setSize(1200, 800);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+
+        // --- 1. FULL SCREEN MODE (FIXED) ---
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+
         setLayout(new BorderLayout());
 
         // HEADER
@@ -41,7 +44,7 @@ public class DonorRegistrationPage extends JFrame {
         headerPanel.setPreferredSize(new Dimension(1200, 80));
         headerPanel.setBorder(new EmptyBorder(0, 30, 0, 30));
 
-        // --- INDUSTRY STANDARD BACK BUTTON ---
+        // BACK BUTTON
         backButton = new JButton(" DASHBOARD");
         backButton.setFont(new Font("SansSerif", Font.BOLD, 12));
         backButton.setForeground(PRIMARY_RED);
@@ -54,19 +57,16 @@ public class DonorRegistrationPage extends JFrame {
         ));
         backButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        // Centering Wrapper
         JPanel btnWrapper = new JPanel(new GridBagLayout());
         btnWrapper.setOpaque(false);
         btnWrapper.add(backButton);
         headerPanel.add(btnWrapper, BorderLayout.WEST);
 
-        // Title (Centered)
         JLabel titleLabel = new JLabel("Donor Registration", SwingConstants.CENTER);
         titleLabel.setFont(TITLE_FONT);
         titleLabel.setForeground(Color.WHITE);
         headerPanel.add(titleLabel, BorderLayout.CENTER);
 
-        // Spacer for balance
         JPanel spacer = new JPanel(); spacer.setOpaque(false); spacer.setPreferredSize(new Dimension(120, 10));
         headerPanel.add(spacer, BorderLayout.EAST);
 
@@ -119,11 +119,26 @@ public class DonorRegistrationPage extends JFrame {
 
         deleteButton = createBigButton("DELETE SELECTED", DARK_GREY);
         sidebarPanel.add(deleteButton);
-        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10))); // Spacing
+        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        // --- NEW EXPORT BUTTON ---
-        btnExport = createBigButton("EXPORT LIST TO CSV", new Color(0, 102, 204)); // Nice Blue
-        sidebarPanel.add(btnExport);
+        // --- PRINT & EXPORT PANEL ---
+        JPanel reportPanel = new JPanel(new GridLayout(1, 2, 5, 0));
+        reportPanel.setBackground(Color.WHITE);
+        reportPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+
+        btnPrint = new JButton("PRINT");
+        btnPrint.setFont(new Font("SansSerif",Font.BOLD,12));
+        btnPrint.setBackground(Color.BLACK);
+        btnPrint.setForeground(Color.WHITE);
+
+        btnExport = new JButton("CSV");
+        btnExport.setFont(new Font("SansSerif",Font.BOLD,12));
+        btnExport.setBackground(new Color(0, 102, 204));
+        btnExport.setForeground(Color.WHITE);
+
+        reportPanel.add(btnPrint);
+        reportPanel.add(btnExport);
+        sidebarPanel.add(reportPanel);
 
         add(sidebarPanel, BorderLayout.WEST);
 
@@ -171,7 +186,8 @@ public class DonorRegistrationPage extends JFrame {
     public JButton getUpdateButton() { return updateButton; }
     public JButton getDeleteButton() { return deleteButton; }
     public JButton getDonateButton() { return donateButton; }
-    public JButton getExportButton() { return btnExport; } // NEW GETTER
+    public JButton getExportButton() { return btnExport; }
+    public JButton getPrintButton() { return btnPrint; }
 
     public JButton getBackButton() { return backButton; }
     public JTable getDonorTable() { return donorTable; }

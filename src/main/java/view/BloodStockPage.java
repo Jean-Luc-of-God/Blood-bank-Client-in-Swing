@@ -22,7 +22,8 @@ public class BloodStockPage extends JFrame {
     private JTextField quantityField;
     private JSpinner donationDateSpinner, expiryDateSpinner;
     private JTextField donorIdField;
-    private JButton saveButton, updateButton, deleteButton, backButton;
+    // Removed saveButton
+    private JButton updateButton, deleteButton, backButton, exportButton, printButton;
     private JTable stockTable;
     private DefaultTableModel tableModel;
 
@@ -31,6 +32,8 @@ public class BloodStockPage extends JFrame {
         setSize(1200, 800);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Full Screen
+
         setLayout(new BorderLayout());
 
         JPanel headerPanel = new JPanel(new BorderLayout());
@@ -38,7 +41,7 @@ public class BloodStockPage extends JFrame {
         headerPanel.setPreferredSize(new Dimension(1200, 80));
         headerPanel.setBorder(new EmptyBorder(0, 30, 0, 30));
 
-        // --- BACK BUTTON ---
+        // BACK BUTTON
         backButton = new JButton(" DASHBOARD");
         backButton.setFont(new Font("SansSerif", Font.BOLD, 12));
         backButton.setForeground(PRIMARY_RED);
@@ -103,14 +106,35 @@ public class BloodStockPage extends JFrame {
 
         sidebarPanel.add(Box.createVerticalGlue());
 
-        saveButton = createBigButton("ADD STOCK", PRIMARY_RED);
-        sidebarPanel.add(saveButton);
-        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-        updateButton = createBigButton("UPDATE", new Color(255, 140, 0));
+        // --- BUTTONS ---
+        // REMOVED "ADD STOCK" BUTTON - Stock comes from Donors now!
+
+        updateButton = createBigButton("UPDATE RECORD", new Color(255, 140, 0));
         sidebarPanel.add(updateButton);
         sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-        deleteButton = createBigButton("DELETE", DARK_GREY);
+
+        deleteButton = createBigButton("DELETE RECORD", DARK_GREY);
         sidebarPanel.add(deleteButton);
+        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+        JPanel reportPanel = new JPanel(new GridLayout(1, 2, 5, 0));
+        reportPanel.setBackground(Color.WHITE);
+        reportPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+
+        printButton = new JButton("PRINT");
+        printButton.setFont(new Font("SansSerif",Font.BOLD,12));
+        printButton.setBackground(Color.BLACK);
+        printButton.setForeground(Color.WHITE);
+
+        exportButton = new JButton("CSV");
+        exportButton.setFont(new Font("SansSerif",Font.BOLD,12));
+        exportButton.setBackground(new Color(0, 102, 204));
+        exportButton.setForeground(Color.WHITE);
+
+        reportPanel.add(printButton);
+        reportPanel.add(exportButton);
+        sidebarPanel.add(reportPanel);
+
         add(sidebarPanel, BorderLayout.WEST);
 
         JPanel mainPanel = new JPanel(new BorderLayout());
@@ -132,6 +156,7 @@ public class BloodStockPage extends JFrame {
         add(mainPanel, BorderLayout.CENTER);
     }
 
+    // Getters
     public JComboBox<String> getBloodTypeComboBox() { return bloodTypeComboBox; }
     public JTextField getQuantityField() { return quantityField; }
     public JTextField getDonorIdField() { return donorIdField; }
@@ -142,10 +167,12 @@ public class BloodStockPage extends JFrame {
     public String getSelectedBloodType() { return (String) bloodTypeComboBox.getSelectedItem(); }
     public String getQuantity() { return quantityField.getText(); }
     public String getDonorId() { return donorIdField.getText(); }
-    public JButton getSaveButton() { return saveButton; }
+    // Removed getSaveButton()
     public JButton getUpdateButton() { return updateButton; }
     public JButton getDeleteButton() { return deleteButton; }
     public JButton getBackButton() { return backButton; }
+    public JButton getExportButton() { return exportButton; }
+    public JButton getPrintButton() { return printButton; }
     public JTable getStockTable() { return stockTable; }
     public void showMessage(String m) { JOptionPane.showMessageDialog(this, m); }
     public void clearForm() { bloodTypeComboBox.setSelectedIndex(0); quantityField.setText(""); donationDateSpinner.setValue(new java.util.Date()); expiryDateSpinner.setValue(new java.util.Date()); donorIdField.setText(""); }

@@ -1,12 +1,15 @@
 package controller;
 
 import model.Donor;
+import model.BloodUnit;
 import model.User;
 import service.BloodBankService;
 import view.DonorRegistrationPage;
 import view.MainDashboard;
 
 import javax.swing.*;
+import java.awt.print.PrinterException;
+import java.text.MessageFormat;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.registry.LocateRegistry;
@@ -17,57 +20,64 @@ import java.util.Date;
 
 public class DonorController implements ActionListener {
     private final DonorRegistrationPage view;
-    private BloodBankService serverService; // The "Phone Line" to the Server
+    private BloodBankService serverService;
     private final User currentUser;
 
-    // --- CONSTRUCTOR FIX ---
-    // This constructor now matches what MainDashboard is trying to call: new DonorController(view, currentUser)
     public DonorController(DonorRegistrationPage view, User user) {
         this.view = view;
         this.currentUser = user;
 
-        // --- 1. CONNECT TO SERVER (RMI) ---
         try {
-            // Look for the Server on localhost port 3000
             Registry registry = LocateRegistry.getRegistry("localhost", 3000);
             serverService = (BloodBankService) registry.lookup("BloodBankService");
         } catch (Exception e) {
             view.showMessage("Connection Error: Server is offline or unreachable.");
-            e.printStackTrace();
         }
 
-        // --- 2. SETUP BUTTONS ---
+        // --- SECURITY: ROLE-BASED ACCESS CONTROL (RBAC) ---
+        // Requirement: Nurses can ADD, but cannot EDIT, DELETE, EXPORT or PRINT.
+        if ("Nurse".equalsIgnoreCase(currentUser.getRole())) {
+            // 1. Lock Edit
+            view.getUpdateButton().setEnabled(false);
+            view.getUpdateButton().setToolTipText("Restricted: Admins Only");
+
+            // 2. Lock Delete
+            view.getDeleteButton().setEnabled(false);
+            view.getDeleteButton().setToolTipText("Restricted: Admins Only");
+
+            // 3. Lock Export
+            view.getExportButton().setEnabled(false);
+            view.getExportButton().setToolTipText("Restricted: PII Data Protection");
+
+            // 4. Lock Print (NEW FIX)
+            view.getPrintButton().setEnabled(false);
+            view.getPrintButton().setToolTipText("Restricted: PII Data Protection");
+        }
+
+        // Listeners
         view.getSaveButton().addActionListener(this);
         view.getUpdateButton().addActionListener(this);
         view.getDeleteButton().addActionListener(this);
-        // ... existing button setup ...
-        view.getDonateButton().addActionListener(this); // <--- ADD THIS
+        view.getDonateButton().addActionListener(this);
+        view.getExportButton().addActionListener(this);
+        view.getPrintButton().addActionListener(this);
 
-        // Back Button Logic
         view.getBackButton().addActionListener(e -> {
             view.dispose();
             new MainDashboard(currentUser).setVisible(true);
         });
 
-        // Table Click Logic
         view.getDonorTable().getSelectionModel().addListSelectionListener(e -> {
             if(!e.getValueIsAdjusting()) populateForm();
         });
 
         loadData();
-
-        // Inside public DonorController(DonorRegistrationPage view, User user) { ...
-        view.getExportButton().addActionListener(this);
     }
 
     private void loadData() {
         if (serverService == null) return;
-        try {
-            // CALL THE SERVER! Not the DAO.
-            view.refreshTable(serverService.getAllDonors());
-        } catch (Exception e) {
-            view.showMessage("Error fetching data: " + e.getMessage());
-        }
+        try { view.refreshTable(serverService.getAllDonors()); }
+        catch (Exception e) { view.showMessage("Error: " + e.getMessage()); }
     }
 
     private void populateForm() {
@@ -77,224 +87,142 @@ public class DonorController implements ActionListener {
             view.getContactField().setText(view.getDonorTable().getValueAt(row, 2).toString());
             view.getBloodTypeComboBox().setSelectedItem(view.getDonorTable().getValueAt(row, 3).toString());
 
-            // Handle Date
-            // Check if the table holds LocalDate (from Server) or String
             Object dateObj = view.getDonorTable().getValueAt(row, 4);
             if (dateObj instanceof LocalDate) {
                 LocalDate ld = (LocalDate) dateObj;
-                Date date = Date.from(ld.atStartOfDay(ZoneId.systemDefault()).toInstant());
-                view.setSelectedDate(date);
+                view.setSelectedDate(Date.from(ld.atStartOfDay(ZoneId.systemDefault()).toInstant()));
             }
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (serverService == null) {
-            view.showMessage("Server not connected!");
-            return;
-        }
-
+        if (serverService == null) return;
         if (e.getSource() == view.getSaveButton()) save();
         else if (e.getSource() == view.getUpdateButton()) update();
         else if (e.getSource() == view.getDeleteButton()) delete();
         else if (e.getSource() == view.getDonateButton()) recordDonation();
-            // Inside actionPerformed(ActionEvent e) { ...
         else if (e.getSource() == view.getExportButton()) exportToCSV();
+        else if (e.getSource() == view.getPrintButton()) printData();
     }
 
-    // --- CRUD OPERATIONS (VIA RMI) ---
-
-    // REPLACE YOUR EXISTING save() and update() METHODS WITH THESE:
+    // --- CRUD ACTIONS ---
 
     private void save() {
         String name = view.getDonorName();
         String contact = view.getDonorContact();
         String type = view.getSelectedBloodType();
-        Date utilDate = view.getSelectedDate();
-        LocalDate dateReg = utilDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate dateReg = view.getSelectedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
-        // --- TECHNICAL VALIDATION RULES (Client Side) ---
-
-        // Rule 1: Empty Fields
-        if (name.isEmpty() || contact.isEmpty()) {
-            view.showMessage("Validation Error: All fields are required.");
-            return;
-        }
-
-        // Rule 2: Name Validation (Letters and spaces only, no numbers)
-        if (!name.matches("^[a-zA-Z\\s]+$")) {
-            view.showMessage("Validation Error: Name must contain only letters.");
-            return;
-        }
-
-        // Rule 3: Name Length
-        if (name.length() < 3) {
-            view.showMessage("Validation Error: Name is too short.");
-            return;
-        }
-
-        // Rule 4: Contact/Phone Validation (Must be exactly 10 digits)
-        if (!contact.matches("^\\d{10}$")) {
-            view.showMessage("Validation Error: Phone number must be exactly 10 digits.");
-            return;
-        }
-
-        // Rule 5: Future Date Check
-        if (dateReg.isAfter(LocalDate.now())) {
-            view.showMessage("Validation Error: Registration date cannot be in the future.");
-            return;
-        }
-
-        // --- END VALIDATIONS ---
+        if (name.isEmpty() || contact.isEmpty()) { view.showMessage("All fields are required."); return; }
+        if (!contact.matches("^\\d{10}$")) { view.showMessage("Phone must be 10 digits."); return; }
 
         try {
             Donor d = new Donor(name, contact, type, dateReg);
-
-            // Send to server (Server will handle Business Rules like duplicates)
             if (serverService.saveDonor(d)) {
                 view.showMessage("Success: Donor Registered!");
                 view.clearForm();
                 loadData();
             } else {
-                // If server returns false (e.g., duplicate found)
-                view.showMessage("Failed: Donor could not be saved (Check for duplicates).");
-            }
-        } catch (Exception ex) {
-            view.showMessage("Error: " + ex.getMessage());
-        }
-    }
-
-    private void update() {
-        int row = view.getDonorTable().getSelectedRow();
-        if (row == -1) { view.showMessage("Select a donor to update."); return; }
-
-        int id = (int) view.getDonorTable().getValueAt(row, 0);
-        String name = view.getDonorName();
-        String contact = view.getDonorContact();
-        String type = view.getSelectedBloodType();
-        Date utilDate = view.getSelectedDate();
-        LocalDate dateReg = utilDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-
-        // Reuse Technical Validations for Update too
-        if (!name.matches("^[a-zA-Z\\s]+$")) { view.showMessage("Invalid Name format."); return; }
-        if (!contact.matches("^\\d{10}$")) { view.showMessage("Invalid Phone format."); return; }
-
-        try {
-            Donor d = new Donor(id, name, contact, type, dateReg);
-            if (serverService.updateDonor(d)) {
-                view.showMessage("Donor Updated Successfully!");
-                view.clearForm();
-                loadData();
+                view.showMessage("Failed: Duplicate phone number found.");
             }
         } catch (Exception ex) { view.showMessage("Error: " + ex.getMessage()); }
     }
 
+    private void update() {
+        if ("Nurse".equalsIgnoreCase(currentUser.getRole())) return;
+
+        int row = view.getDonorTable().getSelectedRow();
+        if (row == -1) { view.showMessage("Select a donor to update."); return; }
+        int id = (int) view.getDonorTable().getValueAt(row, 0);
+
+        try {
+            Donor d = new Donor(id, view.getDonorName(), view.getDonorContact(), view.getSelectedBloodType(),
+                    view.getSelectedDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+            if (serverService.updateDonor(d)) { view.showMessage("Updated!"); loadData(); }
+        } catch(Exception ex) { view.showMessage(ex.getMessage()); }
+    }
+
     private void delete() {
+        if ("Nurse".equalsIgnoreCase(currentUser.getRole())) return;
+
         int row = view.getDonorTable().getSelectedRow();
         if (row == -1) { view.showMessage("Select a donor."); return; }
-
         int id = (int) view.getDonorTable().getValueAt(row, 0);
 
         if (JOptionPane.showConfirmDialog(view, "Delete this donor?", "Confirm", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             try {
-                // SEND TO SERVER
-                if (serverService.deleteDonor(id)) {
-                    view.showMessage("Deleted!");
-                    view.clearForm();
-                    loadData();
-                }
+                if (serverService.deleteDonor(id)) { view.showMessage("Deleted!"); loadData(); }
             } catch (Exception ex) { view.showMessage("Error: " + ex.getMessage()); }
         }
     }
 
     private void recordDonation() {
-        // 1. Validation: Did they select a donor?
         int row = view.getDonorTable().getSelectedRow();
         if (row == -1) {
             view.showMessage("Please select a Donor from the table first.");
             return;
         }
 
-
-
-        // 2. Extract Data from the selected row
-        // We assume Column 0 is ID, Column 3 is Blood Type (Based on your populateForm logic)
-        int donorId = (int) view.getDonorTable().getValueAt(row, 0);
-        String bloodType = view.getDonorTable().getValueAt(row, 3).toString();
-
-        // 3. Create the Defaults for a new Donation
-        int quantity = 1; // The button says "+1", so we add 1 unit
-        LocalDate today = LocalDate.now();
-        LocalDate expiry = today.plusDays(42); // Standard expiry (42 days for red cells)
-
-        // 4. Create the Transfer Object (Serializable)
-        // We use the constructor: BloodUnit(bloodType, quantity, donationDate, expiryDate, donorId)
-        model.BloodUnit newUnit = new model.BloodUnit(bloodType, quantity, today, expiry, donorId);
-
-        // 5. Send to Server via RMI
         try {
-            boolean success = serverService.saveBloodUnit(newUnit); // <--- Remote Call
+            int donorId = (int) view.getDonorTable().getValueAt(row, 0);
+            String bloodType = view.getDonorTable().getValueAt(row, 3).toString();
 
-            if (success) {
-                view.showMessage("Success! Donation recorded for Donor ID: " + donorId);
-                // Optional: If you have a separate stock table, you might need to refresh it
+            Donor donorRef = new Donor();
+            donorRef.setDonorId(donorId);
+
+            BloodUnit newUnit = new BloodUnit();
+            newUnit.setBloodType(bloodType);
+            newUnit.setQuantity(1);
+            newUnit.setDonationDate(LocalDate.now());
+            newUnit.setExpiryDate(LocalDate.now().plusDays(42));
+            newUnit.setDonor(donorRef);
+
+            if (serverService.saveBloodUnit(newUnit)) {
+                view.showMessage("Success! Donation recorded.");
             } else {
-                view.showMessage("Failed to record donation. Server returned false.");
+                view.showMessage("Failed! Server rejected donation (Check 56-day rule).");
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
             view.showMessage("Error: " + ex.getMessage());
         }
     }
 
-
     private void exportToCSV() {
+        if ("Nurse".equalsIgnoreCase(currentUser.getRole())) {
+            view.showMessage("Security Alert: You do not have permission to export this data.");
+            return;
+        }
+
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Specify a file to save");
-
-        // Default file name
         fileChooser.setSelectedFile(new java.io.File("donors_report.csv"));
-
-        int userSelection = fileChooser.showSaveDialog(view);
-
-        if (userSelection == JFileChooser.APPROVE_OPTION) {
-            java.io.File fileToSave = fileChooser.getSelectedFile();
-
-            // Ensure it ends with .csv
-            String filePath = fileToSave.getAbsolutePath();
-            if (!filePath.toLowerCase().endsWith(".csv")) {
-                fileToSave = new java.io.File(filePath + ".csv");
-            }
-
-            try (java.io.FileWriter fw = new java.io.FileWriter(fileToSave)) {
-                // 1. Write Headers
+        if (fileChooser.showSaveDialog(view) == JFileChooser.APPROVE_OPTION) {
+            try (java.io.FileWriter fw = new java.io.FileWriter(fileChooser.getSelectedFile())) {
                 JTable table = view.getDonorTable();
-                for (int i = 0; i < table.getColumnCount(); i++) {
-                    fw.write(table.getColumnName(i) + ",");
-                }
+                for (int i = 0; i < table.getColumnCount(); i++) fw.write(table.getColumnName(i) + ",");
                 fw.write("\n");
-
-                // 2. Write Rows
                 for (int i = 0; i < table.getRowCount(); i++) {
-                    for (int j = 0; j < table.getColumnCount(); j++) {
-                        Object value = table.getValueAt(i, j);
-                        // Handle commas in data (wrap in quotes if needed)
-                        String valStr = (value != null) ? value.toString() : "";
-                        if (valStr.contains(",")) {
-                            valStr = "\"" + valStr + "\"";
-                        }
-                        fw.write(valStr + ",");
-                    }
+                    for (int j = 0; j < table.getColumnCount(); j++) fw.write(table.getValueAt(i, j) + ",");
                     fw.write("\n");
                 }
+                view.showMessage("Export Successful!");
+            } catch (Exception ex) { view.showMessage("Export Failed: " + ex.getMessage()); }
+        }
+    }
 
-                view.showMessage("Success: Report exported to " + fileToSave.getAbsolutePath());
+    private void printData() {
+        if ("Nurse".equalsIgnoreCase(currentUser.getRole())) {
+            view.showMessage("Security Alert: Printing restricted for Privacy.");
+            return;
+        }
 
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                view.showMessage("Error exporting file: " + ex.getMessage());
-            }
+        try {
+            MessageFormat header = new MessageFormat("Registered Donors Report");
+            MessageFormat footer = new MessageFormat("Page - {0}");
+            boolean complete = view.getDonorTable().print(JTable.PrintMode.FIT_WIDTH, header, footer);
+            if (complete) view.showMessage("Printing Complete!");
+        } catch (PrinterException pe) {
+            view.showMessage("Printer Error: " + pe.getMessage());
         }
     }
 }

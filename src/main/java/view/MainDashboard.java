@@ -2,7 +2,6 @@ package view;
 
 import controller.AlertController;
 import controller.BloodRequestController;
-import controller.BloodUnitController;
 import controller.DonorController;
 import model.User;
 
@@ -93,12 +92,8 @@ public class MainDashboard extends JFrame {
         gridPanel.add(createDashboardCard("Donor Management", "Register & Manage Donors", new UserIcon(), e -> openDonorModule()));
         gridPanel.add(createDashboardCard("Blood Stock", "Manage Inventory", new DropIcon(), e -> openStockModule()));
         gridPanel.add(createDashboardCard("Blood Requests", "Process Hospital Requests", new ClipboardIcon(), e -> openRequestModule()));
+        gridPanel.add(createDashboardCard("Expiry Alerts", "View Warnings & Status", new BellIcon(), e -> openAlertModule()));
 
-        if ("Admin".equalsIgnoreCase(user.getRole())) {
-            gridPanel.add(createDashboardCard("Expiry Alerts", "View Warnings & Status", new BellIcon(), e -> openAlertModule()));
-        } else {
-            gridPanel.add(createLockedCard("Expiry Alerts", "Restricted Access", new BellIcon()));
-        }
 
         add(gridPanel, BorderLayout.CENTER);
 
@@ -118,7 +113,7 @@ public class MainDashboard extends JFrame {
     private void openStockModule() {
         this.dispose();
         BloodStockPage view = new BloodStockPage();
-        new BloodUnitController(view, currentUser); // Passing both View and User
+        new AlertController.BloodUnitController(view, currentUser); // Passing both View and User
         view.setVisible(true);
     }
     private void openRequestModule() {

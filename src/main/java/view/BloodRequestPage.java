@@ -22,7 +22,7 @@ public class BloodRequestPage extends JFrame {
     private JComboBox<String> bloodTypeComboBox;
     private JTextField quantityField;
     private JSpinner requestDateSpinner;
-    private JButton submitButton, fulfillButton, deleteButton, backButton;
+    private JButton submitButton, fulfillButton, deleteButton, backButton, exportButton, printButton; // Added Print
     private JTable requestTable;
     private DefaultTableModel tableModel;
 
@@ -31,6 +31,10 @@ public class BloodRequestPage extends JFrame {
         setSize(1200, 750);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+
+        // --- FULL SCREEN ---
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+
         setLayout(new BorderLayout());
 
         JPanel headerPanel = new JPanel(new BorderLayout());
@@ -95,6 +99,27 @@ public class BloodRequestPage extends JFrame {
         sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         deleteButton = createBigButton("DELETE REQUEST", DARK_GREY);
         sidebarPanel.add(deleteButton);
+        sidebarPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+        // --- PRINT & EXPORT ---
+        JPanel reportPanel = new JPanel(new GridLayout(1, 2, 5, 0));
+        reportPanel.setBackground(Color.WHITE);
+        reportPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+
+        printButton = new JButton("PRINT");
+        printButton.setFont(new Font("SansSerif",Font.BOLD,12));
+        printButton.setBackground(Color.BLACK);
+        printButton.setForeground(Color.WHITE);
+
+        exportButton = new JButton("CSV");
+        exportButton.setFont(new Font("SansSerif",Font.BOLD,12));
+        exportButton.setBackground(new Color(0, 102, 204));
+        exportButton.setForeground(Color.WHITE);
+
+        reportPanel.add(printButton);
+        reportPanel.add(exportButton);
+        sidebarPanel.add(reportPanel);
+
         add(sidebarPanel, BorderLayout.WEST);
 
         JPanel mainPanel = new JPanel(new BorderLayout());
@@ -123,6 +148,8 @@ public class BloodRequestPage extends JFrame {
     public JButton getSubmitButton() { return submitButton; }
     public JButton getFulfillButton() { return fulfillButton; }
     public JButton getDeleteButton() { return deleteButton; }
+    public JButton getExportButton() { return exportButton; }
+    public JButton getPrintButton() { return printButton; } // Getter
     public JButton getBackButton() { return backButton; }
     public JTable getRequestTable() { return requestTable; }
 
